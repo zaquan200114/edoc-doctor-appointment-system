@@ -36,6 +36,18 @@ This initiative facilitates online appointment requests for clients or patients 
   - Delete account
   - Edit account settings    
 
+### New features (Software Quality assignment)
+
+| Feature | Who | Where |
+| ------- | --- | ----- |
+| **Reports** filtered by date range (session or booking date) and by doctor, with summary cards, per-doctor fill rate, cancellations, CSV export and print | Admin | `admin/report.php` |
+| **Cancellation notifications**: when a patient cancels, the doctor is notified; when a doctor cancels, the patient is notified; when the admin cancels a booking or session, both are notified. Unread count is shown in the menu | Doctor, Patient | `doctor/notifications.php`, `patient/notifications.php` |
+| **Doctor availability timetable**: doctors set their weekly days/hours; admin sees all doctors in one grid and cannot add sessions outside a doctor's hours; patients see it in the doctor details | Doctor, Admin, Patient | `doctor/availability.php`, `admin/availability.php` |
+| **Booking limit per session**: a session cannot be booked beyond its limit (1-100, set by the admin), and a patient can book a session only once. Patients see how many places are left | Patient, Admin | `patient/booking-complete.php`, `includes/functions.php` |
+
+Shared logic lives in `includes/functions.php` and `includes/layout.php`.
+The new database tables are in `migrations/001_reports_notifications_availability.sql`.
+
     
 | Admin Dashboard | Doctor Dashboard | Patient Dashboard |
 | -------| -------| -------|
@@ -55,7 +67,7 @@ This initiative facilitates online appointment requests for clients or patients 
 3. Copy the extracted source code folder and paste it into the XAMPP's "htdocs" directory.
 4. Browse the PHPMyAdmin in a browser. i.e. http://localhost/phpmyadmin
 5. Create a new database named `edoc`.
-6. Import the provided SQL file. The file is known as DATABASE edoc.sql located inside the source code root folder.
+6. Import the provided SQL file `SQL_Database_edoc.sql`, then also import `migrations/001_reports_notifications_availability.sql` (it adds the tables for the new features and is safe to run on an existing database).
 7. Browse the Doctor's Appointment System in a browser. i.e. http://localhost/edoc-echanneling-main/.
 
 

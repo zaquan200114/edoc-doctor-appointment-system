@@ -103,6 +103,7 @@
                         <a href="appointment.php" class="non-style-link-menu"><div><p class="menu-text">My Bookings</p></a></div>
                     </td>
                 </tr>
+                <?php echo menu_extra_rows('p', $database); ?>
                 <tr class="menu-row" >
                     <td class="menu-btn menu-icon-settings">
                         <a href="settings.php" class="non-style-link-menu"><div><p class="menu-text">Settings</p></a></div>
@@ -264,6 +265,19 @@
                                             break;
                                         }
 
+                                        // Booking limit: show places left and block full / already-booked sessions
+                                        $cap = session_capacity($database, $scheduleid);
+                                        $alreadyBooked = patient_has_booking($database, $userid, $scheduleid);
+                                        if ($alreadyBooked) {
+                                            $bookButton = '<button class="login-btn btn-primary-soft btn" style="padding-top:11px;padding-bottom:11px;width:100%;opacity:0.6;cursor:not-allowed" disabled><font class="tn-in-text">Already Booked</font></button>';
+                                        } elseif ($cap["full"]) {
+                                            $bookButton = '<button class="login-btn btn-primary-soft btn" style="padding-top:11px;padding-bottom:11px;width:100%;opacity:0.6;cursor:not-allowed" disabled><font class="tn-in-text">Fully Booked</font></button>';
+                                        } else {
+                                            $bookButton = '<a href="booking.php?id='.$scheduleid.'" ><button  class="login-btn btn-primary-soft btn "  style="padding-top:11px;padding-bottom:11px;width:100%"><font class="tn-in-text">Book Now</font></button></a>';
+                                        }
+                                        $slotColor = $cap["full"] ? "#c0392b" : ($cap["remaining"] <= 3 ? "#d68910" : "#1e8449");
+                                        $slotText = '<span style="color:'.$slotColor.';font-weight:600">'.$cap["remaining"].' of '.$cap["capacity"].' places left</span>';
+
                                         echo '
                                         <td style="width: 25%;">
                                                 <div  class="dashboard-items search-items"  >
@@ -276,10 +290,12 @@
                                                                 '.substr($docname,0,30).'
                                                             </div>
                                                             <div class="h4-search">
-                                                                '.$scheduledate.'<br>Starts: <b>@'.substr($scheduletime,0,5).'</b> (24h)
+                                                                '.$scheduledate.'<br>Starts: <b>@'.substr($scheduletime,0,5).'</b> (24h)<br>
+                                                                '.$slotText.'
                                                             </div>
                                                             <br>
-                                                            <a href="booking.php?id='.$scheduleid.'" ><button  class="login-btn btn-primary-soft btn "  style="padding-top:11px;padding-bottom:11px;width:100%"><font class="tn-in-text">Book Now</font></button></a>
+                                                            '.$bookButton;
+                                        echo '
                                                     </div>
                                                             
                                                 </div>

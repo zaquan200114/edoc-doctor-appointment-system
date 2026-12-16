@@ -433,6 +433,42 @@ input[type=search]:focus {
   
   background-image: url('../img/icons/session-iceblue.svg');
 }
+/* New feature menu items */
+.menu-icon-report{
+  background-image: url('../img/icons/report.svg');
+}
+.menu-icon-availability{
+  background-image: url('../img/icons/availability.svg');
+}
+.menu-icon-notification{
+  background-image: url('../img/icons/notification.svg');
+}
+.menu-icon-report:hover,.menu-icon-report-active{
+  color: var(--primarycolor);
+  background-image: url('../img/icons/report-hover.svg');
+}
+.menu-icon-availability:hover,.menu-icon-availability-active{
+  color: var(--primarycolor);
+  background-image: url('../img/icons/availability-hover.svg');
+}
+.menu-icon-notification:hover,.menu-icon-notification-active{
+  color: var(--primarycolor);
+  background-image: url('../img/icons/notification-hover.svg');
+}
+.notif-badge{
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 6px;
+  margin-left: 6px;
+  border-radius: 10px;
+  background: #e74c3c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 16px;
+}
+
 .menu-icon-home:hover,.menu-icon-home-active{
   color: var(--primarycolor);
   

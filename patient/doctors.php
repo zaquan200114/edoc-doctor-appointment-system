@@ -90,6 +90,7 @@
                         <a href="appointment.php" class="non-style-link-menu"><div><p class="menu-text">My Bookings</p></a></div>
                     </td>
                 </tr>
+                <?php echo menu_extra_rows('p', $database); ?>
                 <tr class="menu-row" >
                     <td class="menu-btn menu-icon-settings">
                         <a href="settings.php" class="non-style-link-menu"><div><p class="menu-text">Settings</p></a></div>
@@ -391,6 +392,16 @@
                             </td>
                             </tr>
                             <tr>
+                                <td class="label-td" colspan="2">
+                                    <label class="form-label">Weekly Availability: </label>
+                                </td>
+                            </tr>
+                            <tr>
+                            <td class="label-td" colspan="2">
+                            '.availability_table_html(get_doctor_availability($database, $id)).'<br>
+                            </td>
+                            </tr>
+                            <tr>
                                 <td colspan="2">
                                     <a href="doctors.php"><input type="button" value="OK" class="login-btn btn-primary-soft btn" ></a>
                                 
@@ -435,7 +446,7 @@
             </div>
             ';
         }
-        }elseif($action=='edit'){
+        }elseif(isset($action) && $action=='edit'){
             $sqlmain= "select * from doctor where docid=?";
             $stmt = $database->prepare($sqlmain);
             $stmt->bind_param("i",$id);

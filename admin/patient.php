@@ -89,6 +89,7 @@
                         <a href="patient.php" class="non-style-link-menu  non-style-link-menu-active"><div><p class="menu-text">Patients</p></a></div>
                     </td>
                 </tr>
+                <?php echo menu_extra_rows('a', $database); ?>
 
             </table>
         </div>

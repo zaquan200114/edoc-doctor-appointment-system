@@ -1,44 +1,40 @@
 <?php
 
-    //learn from w3schools.com
+    // Handles the "Book now" button. All booking rules are checked here on the
+    // server (session limit, duplicate booking, past session), so they cannot be
+    // bypassed by editing the page in the browser.
 
     session_start();
 
-    if(isset($_SESSION["user"])){
-        if(($_SESSION["user"])=="" or $_SESSION['usertype']!='p'){
-            header("location: ../login.php");
-        }else{
-            $useremail=$_SESSION["user"];
-        }
-
-    }else{
+    if(empty($_SESSION["user"]) || $_SESSION['usertype']!='p'){
         header("location: ../login.php");
+        exit;
     }
-    
+    $useremail=$_SESSION["user"];
 
     //import database
     include("../connection.php");
-    $sqlmain= "select * from patient where pemail=?";
-    $stmt = $database->prepare($sqlmain);
+    $stmt = $database->prepare("select * from patient where pemail=?");
     $stmt->bind_param("s",$useremail);
     $stmt->execute();
-    $userrow = $stmt->get_result();
-    $userfetch=$userrow->fetch_assoc();
+    $userfetch=$stmt->get_result()->fetch_assoc();
     $userid= $userfetch["pid"];
-    $username=$userfetch["pname"];
 
+    if($_POST && isset($_POST["booknow"])){
+        $scheduleid=(int)$_POST["scheduleid"];
 
-    if($_POST){
-        if(isset($_POST["booknow"])){
-            $apponum=$_POST["apponum"];
-            $scheduleid=$_POST["scheduleid"];
-            $date=$_POST["date"];
-            $scheduleid=$_POST["scheduleid"];
-            $sql2="insert into appointment(pid,apponum,scheduleid,appodate) values ($userid,$apponum,$scheduleid,'$date')";
-            $result= $database->query($sql2);
-            //echo $apponom;
-            header("location: appointment.php?action=booking-added&id=".$apponum."&titleget=none");
+        date_default_timezone_set('Asia/Kolkata');
+        $today = date('Y-m-d');
 
+        $result = book_appointment($database, $userid, $scheduleid, $today);
+
+        if($result["ok"]){
+            header("location: appointment.php?action=booking-added&id=".$result["apponum"]."&titleget=none");
+        }else{
+            header("location: booking.php?id=".$scheduleid."&error=".urlencode($result["error"]));
         }
+        exit;
     }
- ?>
+
+    header("location: schedule.php");
+?>
