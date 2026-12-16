@@ -90,6 +90,7 @@
                         <a href="patient.php" class="non-style-link-menu"><div><p class="menu-text">Patients</p></a></div>
                     </td>
                 </tr>
+                <?php echo menu_extra_rows('a', $database); ?>
 
             </table>
         </div>
@@ -366,14 +367,15 @@
                         <table width="80%" class="sub-table scrolldown add-doc-form-container" border="0">
                         <tr>
                                 <td class="label-td" colspan="2">'.
-                                   ""
-                                
+                                   (isset($_GET["errmsg"]) ? '<p style="background:#fdecea;color:#c0392b;padding:10px 14px;border-radius:6px;text-align:left">'.e($_GET["errmsg"]).'</p>' : "")
+
                                 .'</td>
                             </tr>
 
                             <tr>
                                 <td>
-                                    <p style="padding: 0;margin: 0;text-align: left;font-size: 25px;font-weight: 500;">Add New Session.</p><br>
+                                    <p style="padding: 0;margin: 0;text-align: left;font-size: 25px;font-weight: 500;">Add New Session.</p>
+                                    <p style="padding:0;margin:4px 0 0 0;text-align:left;font-size:13px;color:#777">Check the <a href="availability.php">doctor availability timetable</a> first. Sessions outside a doctor\'s hours are refused.</p><br>
                                 </td>
                             </tr>
                             <tr>
@@ -395,7 +397,7 @@
                             </tr>
                             <tr>
                                 <td class="label-td" colspan="2">
-                                    <select name="docid" id="" class="box" >
+                                    <select name="docid" id="" class="box" required>
                                     <option value="" disabled selected hidden>Choose Doctor Name from the list</option><br/>';
                                         
         
@@ -416,12 +418,12 @@
                             </tr>
                             <tr>
                                 <td class="label-td" colspan="2">
-                                    <label for="nop" class="form-label">Number of Patients/Appointment Numbers : </label>
+                                    <label for="nop" class="form-label">Booking Limit (maximum patients for this session, 1 - '.MAX_SESSION_CAPACITY.') : </label>
                                 </td>
                             </tr>
                             <tr>
                                 <td class="label-td" colspan="2">
-                                    <input type="number" name="nop" class="input-text" min="0"  placeholder="The final appointment number for this session depends on this number" required><br>
+                                    <input type="number" name="nop" class="input-text" min="1" max="'.MAX_SESSION_CAPACITY.'" placeholder="Patients cannot book once this limit is reached" required><br>
                                 </td>
                             </tr>
                             <tr>

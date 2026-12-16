@@ -106,6 +106,7 @@
                         <a href="appointment.php" class="non-style-link-menu"><div><p class="menu-text">My Bookings</p></a></div>
                     </td>
                 </tr>
+                <?php echo menu_extra_rows('p', $database); ?>
                 <tr class="menu-row" >
                     <td class="menu-btn menu-icon-settings">
                         <a href="settings.php" class="non-style-link-menu"><div><p class="menu-text">Settings</p></a></div>
@@ -216,25 +217,40 @@
                                     $result = $stmt->get_result();
                                     //echo $sqlmain;
                                     $row=$result->fetch_assoc();
+                                    if(!$row){
+                                        echo '<tr><td><p class="heading-main12" style="text-align:center">'.e(booking_error_message("not-found")).'</p></td></tr>';
+                                        $row=null;
+                                    }
+                                }
+                                if(isset($row) && $row){
                                     $scheduleid=$row["scheduleid"];
                                     $title=$row["title"];
                                     $docname=$row["docname"];
                                     $docemail=$row["docemail"];
                                     $scheduledate=$row["scheduledate"];
                                     $scheduletime=$row["scheduletime"];
-                                    $sql2="select * from appointment where scheduleid=$id";
-                                    //echo $sql2;
-                                     $result12= $database->query($sql2);
-                                     $apponum=($result12->num_rows)+1;
-                                    
+                                    // Booking limit per session
+                                    $cap = session_capacity($database, $scheduleid);
+                                    $stmtNum = $database->prepare("SELECT COALESCE(MAX(apponum),0)+1 AS n FROM appointment WHERE scheduleid=?");
+                                    $stmtNum->bind_param("i", $scheduleid);
+                                    $stmtNum->execute();
+                                    $apponum = $stmtNum->get_result()->fetch_assoc()["n"];
+
+                                    $blockReason = "";
+                                    if (patient_has_booking($database, $userid, $scheduleid)) {
+                                        $blockReason = booking_error_message("duplicate");
+                                    } elseif ($cap["full"]) {
+                                        $blockReason = booking_error_message("full");
+                                    } elseif ($scheduledate < $today) {
+                                        $blockReason = booking_error_message("past");
+                                    }
+                                    if (isset($_GET["error"]) && $blockReason === "") {
+                                        $blockReason = booking_error_message($_GET["error"]);
+                                    }
+
                                     echo '
                                         <form action="booking-complete.php" method="post">
                                             <input type="hidden" name="scheduleid" value="'.$scheduleid.'" >
-                                            <input type="hidden" name="apponum" value="'.$apponum.'" >
-                                            <input type="hidden" name="date" value="'.$today.'" >
-
-                                        
-                                    
                                     ';
                                      
 
@@ -257,7 +273,8 @@
                                                             Session Title: '.$title.'<br>
                                                             Session Scheduled Date: '.$scheduledate.'<br>
                                                             Session Starts : '.$scheduletime.'<br>
-                                                            Channeling fee : <b>LKR.2 000.00</b>
+                                                            Channeling fee : <b>LKR.2 000.00</b><br>
+                                                            Places : <b>'.$cap["booked"].' / '.$cap["capacity"].' booked</b> ('.$cap["remaining"].' left)
 
                                                         </div>
                                                         <br>
@@ -291,11 +308,14 @@
                                         </tr>
                                         <tr>
                                             <td>
-                                                <input type="Submit" class="login-btn btn-primary btn btn-book" style="margin-left:10px;padding-left: 25px;padding-right: 25px;padding-top: 10px;padding-bottom: 10px;width:95%;text-align: center;" value="Book now" name="booknow"></button>
+                                                '.($blockReason === ""
+                                                    ? '<input type="Submit" class="login-btn btn-primary btn btn-book" style="margin-left:10px;padding-left: 25px;padding-right: 25px;padding-top: 10px;padding-bottom: 10px;width:95%;text-align: center;" value="Book now" name="booknow">'
+                                                    : '<p style="margin-left:10px;color:#c0392b;font-weight:600;font-size:16px">'.e($blockReason).'</p>
+                                                       <a href="schedule.php" class="non-style-link"><button type="button" class="login-btn btn-primary-soft btn" style="margin-left:10px;width:95%;padding-top:10px;padding-bottom:10px">Choose another session</button></a>').'
                                             </form>
                                             </td>
                                         </tr>
-                                        '; 
+                                        ';
                                         
 
 

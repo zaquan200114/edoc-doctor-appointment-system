@@ -1,31 +1,20 @@
 <?php
+    // Patient cancels one of their own bookings. The doctor is notified.
 
     session_start();
+    include("../connection.php");
+    $useremail = require_role("p");
 
-    if(isset($_SESSION["user"])){
-        if(($_SESSION["user"])=="" or $_SESSION['usertype']!='a'){
-            header("location: ../login.php");
+    if(isset($_GET["id"])){
+        $appoid = (int)$_GET["id"];
+        $appt = get_appointment_details($database, $appoid);
+
+        // Only allow cancelling the patient's OWN appointment
+        if($appt && $appt["pemail"] === $useremail){
+            cancel_appointment($database, $appoid, "p");
+            header("location: appointment.php?action=cancelled");
+            exit;
         }
-
-    }else{
-        header("location: ../login.php");
     }
-    
-    
-    if($_GET){
-        //import database
-        include("../connection.php");
-        $id=$_GET["id"];
-        //$result001= $database->query("select * from schedule where scheduleid=$id;");
-        //$email=($result001->fetch_assoc())["docemail"];
-        $sql= $database->query("delete from appointment where appoid='$id';");
-        $stmt = $database->prepare($sqlmain);
-        $stmt->bind_param("i",$id);
-        $stmt->execute();
-        //$sql= $database->query("delete from doctor where docemail='$email';");
-        //print_r($email);
-        header("location: appointment.php");
-    }
-
-
+    header("location: appointment.php");
 ?>

@@ -7,6 +7,9 @@ services:
       - "8080:80"  # L'application sera accessible sur http://localhost:8080
     volumes:
       - .:/var/www/html
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: root
     depends_on:
       - db
 
